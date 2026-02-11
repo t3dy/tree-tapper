@@ -1,0 +1,8 @@
+{
+  "appId": "com.treetapper.app",
+  "appName": "Tree Tapper",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

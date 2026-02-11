@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tree of Life Diagram</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 20px;
+        }
+        h1 { font-size: 22px; margin-bottom: 10px; font-family: sans-serif; }
+        svg {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            user-select: none;
+            -webkit-user-select: none;
+            -ms-user-select: none;
+        }
+        .clickable {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Clickable Tree of Life Diagram</h1>
+    <svg viewBox="0 0 500 700" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <pattern id="glitterGold" patternUnits="userSpaceOnUse" width="10" height="10">
+                <rect width="10" height="10" fill="#FFD700" />
+                <circle cx="2" cy="2" r="1" fill="#FFF9AE" />
+                <circle cx="8" cy="8" r="1" fill="#FFF9AE" />
+            </pattern>
+        </defs>
+
+        <circle id="Keter" cx="250" cy="50" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Chokmah" cx="350" cy="150" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Binah" cx="150" cy="150" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Chesed" cx="350" cy="250" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Geburah" cx="150" cy="250" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Tiphareth" cx="250" cy="350" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Netzach" cx="350" cy="450" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Hod" cx="150" cy="450" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Yesod" cx="250" cy="550" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+        <circle id="Malkuth" cx="250" cy="650" r="30" fill="white" stroke="black" stroke-width="2" class="clickable"/>
+    </svg>
+
+    <script>
+        const colors = [
+            "red",
+            "yellow",
+            "orange",
+            "url(#glitterGold)",
+            "blue",
+            "green",
+            "purple",
+            "#5C4033",
+            "white",
+            "black",
+            "grey"
+        ];
+
+        const sefirot = {
+            Keter: { x: 250, y: 50 },
+            Chokmah: { x: 350, y: 150 },
+            Binah: { x: 150, y: 150 },
+            Chesed: { x: 350, y: 250 },
+            Geburah: { x: 150, y: 250 },
+            Tiphareth: { x: 250, y: 350 },
+            Netzach: { x: 350, y: 450 },
+            Hod: { x: 150, y: 450 },
+            Yesod: { x: 250, y: 550 },
+            Malkuth: { x: 250, y: 650 },
+        };
+
+        const paths = [
+            { from: 'Keter', to: 'Chokmah' },
+            { from: 'Keter', to: 'Binah' },
+            { from: 'Keter', to: 'Tiphareth' },
+            { from: 'Binah', to: 'Chokmah' },
+            { from: 'Chokmah', to: 'Chesed' },
+            { from: 'Chokmah', to: 'Tiphareth' },
+            { from: 'Binah', to: 'Tiphareth' },
+            { from: 'Binah', to: 'Geburah' },
+            { from: 'Chesed', to: 'Geburah' },
+            { from: 'Chesed', to: 'Tiphareth' },
+            { from: 'Chesed', to: 'Netzach' },
+            { from: 'Geburah', to: 'Tiphareth' },
+            { from: 'Geburah', to: 'Hod' },
+            { from: 'Tiphareth', to: 'Netzach' },
+            { from: 'Tiphareth', to: 'Yesod' },
+            { from: 'Tiphareth', to: 'Hod' },
+            { from: 'Hod', to: 'Netzach' },
+            { from: 'Netzach', to: 'Yesod' },
+            { from: 'Netzach', to: 'Malkuth' },
+            { from: 'Hod', to: 'Yesod' },
+            { from: 'Hod', to: 'Malkuth' },
+            { from: 'Yesod', to: 'Malkuth' },
+        ];
+
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.querySelector('svg');
+        const circleRadius = 30;
+        const pathWidth = 14;
+
+        function createPath(from, to) {
+            const x1 = sefirot[from].x;
+            const y1 = sefirot[from].y;
+            const x2 = sefirot[to].x;
+            const y2 = sefirot[to].y;
+
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.hypot(dx, dy);
+
+            const ux = dx / length;
+            const uy = dy / length;
+
+            const startX = x1 + ux * circleRadius;
+            const startY = y1 + uy * circleRadius;
+            const endX = x2 - ux * circleRadius;
+            const endY = y2 - uy * circleRadius;
+
+            const offsetX = -uy * (pathWidth / 2);
+            const offsetY = ux * (pathWidth / 2);
+
+            const p1x = startX + offsetX;
+            const p1y = startY + offsetY;
+            const p2x = startX - offsetX;
+            const p2y = startY - offsetY;
+            const p3x = endX - offsetX;
+            const p3y = endY - offsetY;
+            const p4x = endX + offsetX;
+            const p4y = endY + offsetY;
+
+            const group = document.createElementNS(svgNS, 'g');
+            group.setAttribute('class', 'clickable');
+
+            const polygon = document.createElementNS(svgNS, 'polygon');
+            polygon.setAttribute('points', `${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y} ${p4x},${p4y}`);
+            polygon.setAttribute('fill', 'white');
+
+            const line1 = document.createElementNS(svgNS, 'line');
+            line1.setAttribute('x1', p1x);
+            line1.setAttribute('y1', p1y);
+            line1.setAttribute('x2', p4x);
+            line1.setAttribute('y2', p4y);
+            line1.setAttribute('stroke', 'black');
+            line1.setAttribute('stroke-width', 2);
+
+            const line2 = document.createElementNS(svgNS, 'line');
+            line2.setAttribute('x1', p2x);
+            line2.setAttribute('y1', p2y);
+            line2.setAttribute('x2', p3x);
+            line2.setAttribute('y2', p3y);
+            line2.setAttribute('stroke', 'black');
+            line2.setAttribute('stroke-width', 2);
+
+            group.appendChild(polygon);
+            group.appendChild(line1);
+            group.appendChild(line2);
+
+            group.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                let currentFill = polygon.getAttribute('fill');
+                let currentColorIndex = colors.findIndex(color => {
+                    if (color.startsWith('url')) {
+                        return currentFill.startsWith('url');
+                    } else {
+                        return color === currentFill;
+                    }
+                });
+
+                const nextColor = colors[(currentColorIndex + 1) % colors.length];
+                polygon.setAttribute('fill', nextColor);
+            });
+
+            svg.appendChild(group);
+        }
+
+        paths.forEach(path => {
+            createPath(path.from, path.to);
+        });
+
+        document.querySelectorAll('circle.clickable').forEach(function (circle) {
+            circle.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                let currentFill = circle.getAttribute('fill');
+                let currentColorIndex = colors.findIndex(color => {
+                    if (color.startsWith('url')) {
+                        return currentFill.startsWith('url');
+                    } else {
+                        return color === currentFill;
+                    }
+                });
+
+                const nextColor = colors[(currentColorIndex + 1) % colors.length];
+                circle.setAttribute('fill', nextColor);
+            });
+        });
+    </script>
+</body>
+</html>
